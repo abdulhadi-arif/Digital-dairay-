@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HADI FINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Poppins,sans-serif;background:#eef2f7}
+.app{max-width:400px;margin:0 auto;background:#fff;min-height:100vh;box-shadow:0 0 0 2.5px #16a34a;border-radius:18px;overflow:hidden;position:relative}
+.head{height:56px;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:sticky;top:0;z-index:20;border-bottom:2px solid #16a34a}
+.h{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#16a34a,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px}
+.head b{color:#fff;font-size:13px;display:block;line-height:1}
+.head small{color:#4ade80;font-size:10px;font-weight:700}
+.menuBtn{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;cursor:pointer}
+.menuSheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;justify-content:flex-end}
+.menuSheet.show{display:flex}
+.sheet{background:#fff;width:76%;max-width:280px;height:100%;display:flex;flex-direction:column;animation:slide .25s}
+@keyframes slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.menuTop{flex:1;padding:14px;overflow:auto}
+.menuBtnItem{width:100%;height:48px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:800;font-size:12px;cursor:pointer;margin-top:8px;text-align:left}
+.menuBtnItem.active{transform:translateX(3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.menuBtnItem.article.active{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
+.menuBtnItem.damage.active{background:#ef4444;border-color:#ef4444;color:#fff}
+.menuBtnItem.myday.active{background:#16a34a;border-color:#16a34a;color:#fff}
+.box{margin:10px;border:1.8px dashed #cbd5e1;border-radius:14px;padding:10px;background:#fcfdff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.lb{font-size:9px;font-weight:800;color:#94a3b8;letter-spacing:.8px;margin-bottom:4px}
+.ip{width:100%;height:42px;border:1.5px solid #e2e8f0;border-radius:10px;padding:0 10px;font-size:13px;font-weight:700;outline:none;background:#fff}
+.ip:focus{border-color:#16a34a}
+.sel{width:100%;height:42px;border:1.5px solid #e2e8f0;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;background:#fff;text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.sel.on{border-color:#16a34a;background:#f0fdf4;color:#166534}
+.dropWrap{position:relative}
+.drop{position:absolute;top:46px;left:0;right:0;background:#fff;border:2px solid #16a34a;border-radius:10px;z-index:50;display:none;overflow:hidden;box-shadow:0 16px 32px rgba(0,0,0,.16)}
+.drop.show{display:block}
+.op{padding:10px 12px;font-size:12px;font-weight:700;border-bottom:1px solid #f1f5f9;cursor:pointer}
+.op.new{background:#f0fdf4;color:#15803d}
+.cont{padding:0 10px 16px}
+.todayBox{background:linear-gradient(135deg,#ecfdf5,#d1fae5,#a7f3d0);border:1.5px solid #6ee7b7;border-radius:20px;padding:16px;text-align:center;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(16,185,129,.18)}
+.todayBox:before{content:'';position:absolute;top:-30px;right:-30px;width:90px;height:90px;background:rgba(255,255,255,.6);border-radius:50%}
+.todayBox:after{content:'';position:absolute;bottom:-20px;left:-20px;width:70px;height:70px;background:rgba(255,255,255,.4);border-radius:50%}
+.mydayCard{background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.mydayCard .ip{border-radius:12px;height:46px;font-size:14px}
+.mydayCard .ip:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.card{border:1px solid #eef2f7;border-radius:14px;padding:10px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.dark{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);border-radius:22px;padding:12px;display:grid;gap:10px;box-shadow:0 12px 32px rgba(15,23,42,.35);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.dark:before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:radial-gradient(circle,rgba(74,222,128,.25),transparent);border-radius:50%}
+.darkTop{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
+.darkCell{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 8px;text-align:center}
+.darkCell small{font-size:9px;color:rgba(255,255,255,.55);display:block;font-weight:800;letter-spacing:1px}
+.darkCell b{font-size:32px;color:#fff;line-height:1.1}
+.totalBox{background:linear-gradient(135deg,#22c55e,#16a34a,#15803d);border-radius:16px;padding:16px 10px;text-align:center;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(22,163,74,.4)}
+.totalBox:before{content:'Rs';position:absolute;right:8px;top:-10px;font-size:70px;font-weight:900;color:rgba(255,255,255,.08)}
+.save{width:100%;height:48px;border-radius:12px;border:none;color:#fff;font-weight:900;font-size:14px;margin-top:8px;cursor:pointer}
+.hide{display:none !important}
+.listItem{border:1.5px solid #e2e8f0;border-radius:10px;padding:8px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;background:#fff;border-left:4px solid #16a34a;font-size:11px;cursor:pointer}
+.groupHead{margin-top:14px;padding:12px;border-radius:12px;font-weight:900;font-size:13px;display:flex;justify-content:space-between;align-items:center;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.groupHead.airjet{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.groupHead.sulzer{background:linear-gradient(135deg,#16a34a,#15803d)}
+.groupHead.other{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.loginWrap{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginCard{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;align-items:center;justify-content:center;padding:12px}
+.popup.show{display:flex}
+.popupCard{background:#fff;border-radius:16px;width:100%;max-width:390px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.excelTable{width:100%;border-collapse:collapse;font-size:11px}
+.excelTable th{background:#0f172a;color:#fff;padding:8px 6px;text-align:left;font-size:10px;white-space:nowrap}
+.excelTable td{padding:8px 6px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.excelTable tr:nth-child(even) td{background:#f8fafc}
+.closeBtn{width:100%;height:44px;border:none;background:#0f172a;color:#fff;font-weight:800;border-radius:10px;margin-top:12px;cursor:pointer}
+.printBtn{width:100%;height:44px;border:none;background:#16a34a;color:#fff;font-weight:800;border-radius:10px;margin-top:8px;cursor:pointer}
+.excelBtn{width:100%;height:44px;border:none;background:#217346;color:#fff;font-weight:800;border-radius:10px;margin-top:8px;cursor:pointer}
+@media print{body *{visibility:hidden}.popup,.popup *{visibility:visible}.popup{position:absolute;inset:0;background:#fff}.popupCard{max-width:100%;max-height:none;box-shadow:none}.closeBtn,.printBtn,.excelBtn{display:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="head"><div style="display:flex;align-items:center;gap:8px"><div class="h">H</div><div><b>HADI KI DAIRAY</b><small id="modeTxt">ARTICLE</small></div></div><div style="display:flex;gap:8px"><div style="color:#fff;font-size:11px;font-weight:700;background:rgba(255,255,255,.15);padding:6px 10px;border-radius:10px" id="userNameShow"></div><div class="menuBtn" onclick="openMenu()">☰</div></div></div>
+<div id="menuSheet" class="menuSheet" onclick="if(event.target===this)closeMenu()"><div class="sheet"><div class="menuTop">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1.5px solid #f1f5f9"><div class="h">H</div><div><b style="font-size:14px">HADI KI DAIRAY</b><div id="menuUser" style="font-size:11px;color:#64748b"></div></div></div>
+<button id="mA" class="menuBtnItem article active" onclick="go('A');closeMenu()">📦 ARTICLE</button>
+<button id="mD" class="menuBtnItem damage" onclick="go('D');closeMenu()">⚠️ DAMAGE ZONE</button>
+<button id="mM" class="menuBtnItem myday" onclick="go('M');closeMenu()">📅 MY DAY</button>
+<button class="menuBtnItem" onclick="go('ALL');closeMenu()" style="background:#f8fafc">📋 All Records</button>
+<button class="menuBtnItem" onclick="logout()" style="background:#fef2f2;color:#ef4444;border-color:#fee2e2;margin-top:20px">🚪 Logout</button>
+</div><div style="padding:12px;background:#f8fafc;text-align:center"><small style="font-size:10px;font-weight:800">© 2026 HADI KI DAIRAY</small></div></div></div>
+<div id="topBox" class="box">
+<div class="row2"><div><div class="lb">DATE</div><input id="date" type="date" class="ip"></div><div><div class="lb">DEPT</div><div class="dropWrap"><button id="deptBtn" class="sel" onclick="tDept()">Select</button><div id="deptDrop" class="drop"><div class="op new" onclick="sDept('Sulzer')">Sulzer ✨</div><div class="op new" onclick="sDept('Airjet')">Airjet ✨</div></div></div></div></div>
+<div class="row2"><div><div class="lb">DRAWER</div><input id="drawer" type="text" class="ip"></div><div><div class="lb">HELPER</div><input id="helper" type="text" class="ip"></div></div>
+</div>
+<div class="cont">
+<div id="vA">
+<div class="row2"><div><div class="lb">LOOM NO</div><input id="loom" type="text" class="ip"></div><div><div class="lb">TOTAL ENDS</div><input id="ends" type="number" class="ip"></div></div>
+<div class="row2"><div><div class="lb">REED WIDTH</div><input id="reed" type="text" class="ip"></div><div><div class="lb">TOTAL FRAMES</div><input id="frames" type="number" class="ip"></div></div>
+<div><div class="lb">ARTICLE NO / NOTE</div><input id="note" type="text" class="ip" style="height:46px"></div>
+<button class="save" style="background:#8b5cf6" onclick="save()">✅ SAVE ARTICLE</button>
+</div>
+<div id="vDamage" class="hide">
+<div class="card">
+<div class="row2"><div><div class="lb">DAMAGE TYPE</div><div class="dropWrap"><button id="dmgBtn" class="sel" onclick="tDmg()">Select</button><div id="dmgDrop" class="drop"><div class="op" onclick="sDmg('Frame Pati')">Frame Pati</div><div class="op" onclick="sDmg('Frame Spot')">Frame Spot</div><div class="op" onclick="sDmg('Frame Rod')">Frame Rod</div></div></div></div><div><div class="lb">QTY CHANGE</div><input id="qty" type="number" class="ip"></div></div>
+<div class="row2"><div><div class="lb">FRAME NO</div><input id="fNo" type="text" class="ip"></div><div><div class="lb">LOOM NO</div><input id="dLoom" type="text" class="ip"></div></div>
+<div><div class="lb">DETAIL</div><input id="dDetail" type="text" class="ip" style="height:46px"></div>
+<button class="save" style="background:#ef4444" onclick="save()">✅ SAVE DAMAGE</button>
+</div>
+</div>
+<div id="vM" class="hide">
+<div class="todayBox"><small style="font-weight:900;color:#065f46;font-size:11px;letter-spacing:1.5px;position:relative">📅 TODAY</small><b id="todayTxt" style="font-size:28px;color:#059669;display:block;position:relative;line-height:1.1">4 Dec 2026</b><small id="clock" style="font-size:13px;color:#334155;font-weight:800;position:relative;letter-spacing:1px">00:00:00</small></div>
+<div class="mydayCard">
+<div class="row2"><div><div class="lb">🏡 VILLAGE DATE</div><input id="vDate" type="date" class="ip" onchange="calc()" style="border-color:#10b981"></div><div><div class="lb">🏭 COMPANY DATE</div><input id="cDate" type="date" class="ip" onchange="calc()"></div></div>
+<div class="row2" style="margin-bottom:0"><div><div class="lb">💰 BONUS / MONTH</div><input id="bMonth" type="number" class="ip" value="2000" oninput="calc()"></div><div><div class="lb">📊 PER DAY</div><input id="pDay" type="text" class="ip" readonly style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d"></div></div>
+</div>
+<div class="dark"><div class="darkTop"><div class="darkCell"><small>🏡 VILLAGE</small><b id="vDaysNum">0</b><small id="vInfo" style="color:#4ade80;font-size:9px;letter-spacing:0"></small></div><div class="darkCell"><small>🏭 COMPANY</small><b id="cDaysNum">0</b><small id="cInfo" style="color:#4ade80;font-size:9px;letter-spacing:0"></small></div></div><div class="totalBox"><small style="font-size:11px;color:#fff;opacity:.9;letter-spacing:1px;font-weight:800">💰 TOTAL BONUS</small><b id="tBonus" style="font-size:32px;display:block;color:#fff;line-height:1.1">Rs 0</b><small id="bDet" style="font-size:11px;color:#dcfce7;font-weight:700">-</small></div></div>
+</div>
+<div id="vALL" class="hide">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12px" id="allTitle">📋 Records</b><small id="cnt" style="background:#16a34a;color:#fff;padding:3px 10px;border-radius:10px;font-weight:800">0</small></div>
+<div id="list" style="margin-top:8px"></div>
+</div>
+</div>
+</div>
+<div id="detailPopup" class="popup" onclick="if(event.target===this)closeDetail()"><div class="popupCard"><div style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b id="detailTitle" style="font-size:14px">Detail</b><button onclick="closeDetail()" style="border:none;background:#f1f5f9;width:32px;height:32px;border-radius:8px;font-weight:800">✕</button></div><div id="detailTable" style="margin-top:12px;overflow:auto"></div><div id="popupBtns"></div><button class="closeBtn" onclick="closeDetail()">Close</button></div></div></div>
+<div id="loginWrap" class="loginWrap">
+<div class="loginCard">
+<div style="text-align:center;margin-bottom:16px"><div class="h" style="margin:0 auto 10px;width:48px;height:48px;font-size:22px">H</div><b style="font-size:18px">HADI KI DAIRAY</b></div>
+<div><div class="lb">YOUR NAME</div><input id="loginName" type="text" class="ip" placeholder=""></div>
+<div style="margin-top:10px"><div class="lb">ROLE</div><div class="row2"><button id="roleWorker" class="sel on" style="justify-content:center" onclick="setRole('worker')">👷 Worker</button><button id="roleAdmin" class="sel" style="justify-content:center" onclick="setRole('admin')">👑 Admin</button></div></div>
+<div id="adminPassBox" class="hide" style="margin-top:10px"><div class="lb">PASSWORD</div><input id="adminPass" type="password" class="ip" placeholder=""></div>
+<div style="margin-top:12px"><button class="save" style="background:linear-gradient(135deg,#16a34a,#15803d)" onclick="doLogin()">✅ LOGIN</button></div>
+</div>
+</div>
+<script>
+// ===== FIREBASE - HADI-WEB =====
+var firebaseConfig = {
+  apiKey: "AIzaSyDkCe4xB7bSlwxNO95qWVUXwidl4NTzqb4",
+  authDomain: "hadi-web.firebaseapp.com",
+  databaseURL: "https://hadi-web-default-rtdb.firebaseio.com",
+  projectId: "hadi-web",
+  storageBucket: "hadi-web.firebasestorage.app",
+  messagingSenderId: "716753679636",
+  appId: "1:716753679636:web:da7789b2b34f5c17dbfe01"
+};
+// ===============================================
+var useFirebase = true;
+var dbRef = null;
+var allData = [];
+try{
+  firebase.initializeApp(firebaseConfig);
+  dbRef = firebase.database().ref('hadiAdminData');
+  dbRef.on('value', function(snap){
+    var v = snap.val();
+    allData = v ? Object.keys(v).map(function(k){ var o=v[k]; o._key=k; return o; }).sort(function(a,b){return b.id-a.id;}) : [];
+    load();
+  });
+}catch(e){ useFirebase=false; allData = JSON.parse(localStorage.getItem('hadiAdminData')||'[]'); }
+
+var curDept='',curDmg='',curTab='A',curRole='worker',curUser='',isAdmin=false,curPrintDept='',curPrintData=[];
+function setRole(r){curRole=r;document.getElementById('roleWorker').classList.remove('on');document.getElementById('roleAdmin').classList.remove('on');if(r==='worker'){document.getElementById('roleWorker').classList.add('on');document.getElementById('adminPassBox').classList.add('hide');}else{document.getElementById('roleAdmin').classList.add('on');document.getElementById('adminPassBox').classList.remove('hide');}}
+function doLogin(){var name=document.getElementById('loginName').value.trim();if(!name){alert('Name likho');return;}if(curRole==='admin'){var p=document.getElementById('adminPass').value;if(p!=='hadi123'){alert('Password galat!');return;}isAdmin=true;}else isAdmin=false;curUser=name;localStorage.setItem('hadiUser',name);localStorage.setItem('hadiIsAdmin',isAdmin?'1':'0');afterLogin();}
+function afterLogin(){document.getElementById('loginWrap').style.display='none';document.getElementById('userNameShow').innerText=curUser;document.getElementById('menuUser').innerText=curUser;calc();load();}
+function logout(){if(confirm('Logout?')){localStorage.removeItem('hadiUser');localStorage.removeItem('hadiIsAdmin');location.reload();}}
+function openMenu(){document.getElementById('menuSheet').classList.add('show')}
+function closeMenu(){document.getElementById('menuSheet').classList.remove('show')}
+function tDept(){document.getElementById('deptDrop').classList.toggle('show');}
+function sDept(d){curDept=d;var b=document.getElementById('deptBtn');b.innerText=d;b.classList.add('on');document.getElementById('deptDrop').classList.remove('show');localStorage.setItem('dept',d);}
+function tDmg(){document.getElementById('dmgDrop').classList.toggle('show');}
+function sDmg(d){curDmg=d;var b=document.getElementById('dmgBtn');b.innerText=d;b.classList.add('on');document.getElementById('dmgDrop').classList.remove('show');}
+function go(t){curTab=t;document.getElementById('vA').classList.add('hide');document.getElementById('vDamage').classList.add('hide');document.getElementById('vM').classList.add('hide');document.getElementById('vALL').classList.add('hide');document.querySelectorAll('.menuBtnItem').forEach(b=>b.classList.remove('active'));var topBox=document.getElementById('topBox');if(t==='A'){document.getElementById('vA').classList.remove('hide');document.getElementById('mA').classList.add('active');document.getElementById('modeTxt').innerText='ARTICLE';topBox.classList.remove('hide');}if(t==='D'){document.getElementById('vDamage').classList.remove('hide');document.getElementById('mD').classList.add('active');document.getElementById('modeTxt').innerText='DAMAGE ZONE';topBox.classList.remove('hide');}if(t==='M'){document.getElementById('vM').classList.remove('hide');document.getElementById('mM').classList.add('active');document.getElementById('modeTxt').innerText='MY DAY';topBox.classList.add('hide');calc();}if(t==='ALL'){document.getElementById('vALL').classList.remove('hide');document.getElementById('modeTxt').innerText='ALL RECORDS';topBox.classList.add('hide');load();}}
+function save(){if((curTab==='A'||curTab==='D') && !curDept){alert('DEPT Select karo');tDept();return;}var o={id:Date.now(),owner:curUser,dept:curDept||'General',date:document.getElementById('date').value||new Date().toLocaleDateString(),drawer:document.getElementById('drawer').value,helper:document.getElementById('helper').value,tab:curTab};if(curTab==='A'){o.loom=document.getElementById('loom').value;o.ends=document.getElementById('ends').value;o.reed=document.getElementById('reed').value;o.frames=document.getElementById('frames').value;o.note=document.getElementById('note').value;}if(curTab==='D'){o.dmgType=curDmg;o.qty=document.getElementById('qty').value;o.fNo=document.getElementById('fNo').value;o.loom=document.getElementById('dLoom').value;o.detail=document.getElementById('dDetail').value;}if(curTab==='M'){o.vDate=document.getElementById('vDate').value;o.cDate=document.getElementById('cDate').value;o.bMonth=document.getElementById('bMonth').value;o.total=document.getElementById('tBonus').innerText;o.vDays=document.getElementById('vDaysNum').innerText;o.cDays=document.getElementById('cDaysNum').innerText;}
+if(useFirebase && dbRef){ dbRef.push(o); } else { allData.unshift(o); localStorage.setItem('hadiAdminData',JSON.stringify(allData)); }
+alert(curUser+' - '+curTab+' Save ✅');go('ALL');}
+function load(){
+var filtered=isAdmin?allData:allData.filter(x=>x.owner===curUser);
+var list=document.getElementById('list');if(!list) return;var cnt=document.getElementById('cnt');
+cnt.innerText=filtered.length;
+document.getElementById('allTitle').innerText='📋 Records';
+list.innerHTML='';
+if(filtered.length===0){list.innerHTML='<div style="text-align:center;padding:30px;color:#94a3b8">No records</div>';return;}
+var groups={};
+for(var i=0;i<filtered.length;i++){var g=filtered[i].dept||'General';if(!groups[g]) groups[g]=[];groups[g].push(filtered[i]);}
+var order=['Airjet','Sulzer'];
+for(var k in groups){if(order.indexOf(k)===-1) order.push(k);}
+for(var gi=0;gi<order.length;gi++){
+var deptName=order[gi];if(!groups[deptName]) continue;
+var items=groups[deptName];
+var cls=deptName==='Airjet'?'airjet':deptName==='Sulzer'?'sulzer':'other';
+var icon=deptName==='Airjet'?'💨':deptName==='Sulzer'?'⚙️':'📦';
+var head=document.createElement('div');head.className='groupHead '+cls;
+head.innerHTML='<span>'+icon+' '+deptName.toUpperCase()+'</span><span>'+items.length+' Records</span>';
+head.onclick=function(dn){return function(){showGroup(dn);}}(deptName);
+list.appendChild(head);
+for(var j=0;j<items.length;j++){
+var d=items[j];var col=d.tab==='D'?'#ef4444':d.tab==='M'?'#16a34a':'#8b5cf6';
+var txt=d.tab==='A'?'Loom:'+(d.loom||'-')+' Ends:'+(d.ends||'-'):d.tab==='D'?(d.dmgType||'Damage')+' F:'+(d.fNo||'-')+' Qty:'+(d.qty||0):d.total||'Bonus';
+var div=document.createElement('div');div.className='listItem';div.style.borderLeftColor=col;div.onclick=function(id){return function(e){if(e.target.tagName!=='BUTTON') showDetail(id);}}(d.id);
+div.innerHTML='<div><b style="font-size:11px;color:'+col+'">'+d.dept+' - '+d.tab+'</b><div style="font-size:10px;color:#475569">'+txt+'</div><div style="font-size:9px;color:#94a3b8">'+d.date+' | '+d.owner+'</div></div><button onclick="del(event,'+d.id+')" style="border:none;background:#fef2f2;color:#ef4444;padding:6px 10px;border-radius:8px;font-weight:800">✕</button>';
+list.appendChild(div);
+}
+}
+}
+function csvSafe(v){v=(v===undefined||v===null)?'':String(v);if(v.indexOf(',')>-1||v.indexOf('"')>-1||v.indexOf('\n')>-1){v='"'+v.replace(/"/g,'""')+'"';}return v;}
+function showGroup(deptName){
+var filtered=isAdmin?allData:allData.filter(x=>x.owner===curUser);
+var items=filtered.filter(x=>x.dept===deptName);
+if(items.length===0) return;
+curPrintDept=deptName;curPrintData=items;
+document.getElementById('detailTitle').innerText=deptName.toUpperCase()+' ('+items.length+')';
+var hasD=false;for(var k=0;k<items.length;k++){if(items[k].tab==='D') hasD=true;}
+var html='';
+if(hasD){
+html+='<div style="font-weight:900;font-size:12px;margin-bottom:6px;color:#ef4444">⚠️ DAMAGE ZONE</div>';
+html+='<table class="excelTable"><tr><th>Date</th><th>Damage Type</th><th>Qty</th><th>Frame No</th><th>Loom</th><th>Detail</th><th>Drawer</th></tr>';
+for(var i=0;i<items.length;i++){var d=items[i];if(d.tab!=='D') continue;html+='<tr><td>'+(d.date||'-')+'</td><td>'+(d.dmgType||'-')+'</td><td>'+(d.qty||'-')+'</td><td>'+(d.fNo||'-')+'</td><td>'+(d.loom||'-')+'</td><td>'+(d.detail||'-')+'</td><td>'+(d.drawer||'-')+'</td></tr>';}
+html+='</table>';
+}
+var hasA=false;for(var k2=0;k2<items.length;k2++){if(items[k2].tab==='A') hasA=true;}
+if(hasA){
+html+='<div style="font-weight:900;font-size:12px;margin:14px 0 6px;color:#8b5cf6">📦 ARTICLE</div>';
+html+='<table class="excelTable"><tr><th>Date</th><th>Loom</th><th>Ends</th><th>Reed</th><th>Frames</th><th>Drawer</th><th>Helper</th></tr>';
+for(var j=0;j<items.length;j++){var a=items[j];if(a.tab!=='A') continue;html+='<tr><td>'+(a.date||'-')+'</td><td>'+(a.loom||'-')+'</td><td>'+(a.ends||'-')+'</td><td>'+(a.reed||'-')+'</td><td>'+(a.frames||'-')+'</td><td>'+(a.drawer||'-')+'</td><td>'+(a.helper||'-')+'</td></tr>';}
+html+='</table>';
+}
+if(!hasA && !hasD){
+html+='<table class="excelTable"><tr><th>Date</th><th>Loom</th><th>Ends</th><th>Reed</th><th>Frames</th><th>Drawer</th><th>Helper</th></tr>';
+for(var m=0;m<items.length;m++){var d2=items[m];html+='<tr><td>'+(d2.date||'-')+'</td><td>'+(d2.loom||'-')+'</td><td>'+(d2.ends||'-')+'</td><td>'+(d2.reed||'-')+'</td><td>'+(d2.frames||'-')+'</td><td>'+(d2.drawer||'-')+'</td><td>'+(d2.helper||'-')+'</td></tr>';}
+html+='</table>';
+}
+document.getElementById('detailTable').innerHTML=html;
+document.getElementById('popupBtns').innerHTML='<button class="printBtn" onclick="doPrint()">🖨️ Print</button><button class="excelBtn" onclick="doExcel()">📗 Excel Download</button>';
+document.getElementById('detailPopup').classList.add('show');
+}
+function doPrint(){window.print();}
+function doExcel(){
+var csv='HADI KI DAIRAY - '+curPrintDept+'\n';
+csv+='Type,Date,Dept,Owner,Drawer,Helper,Loom,Ends,Reed,Frames,Note,Damage Type,Qty,Frame No,Detail\n';
+for(var i=0;i<curPrintData.length;i++){
+var d=curPrintData[i];
+var type=d.tab==='D'?'DAMAGE':d.tab==='A'?'ARTICLE':'MY DAY';
+csv+=csvSafe(type)+','+csvSafe(d.date)+','+csvSafe(d.dept)+','+csvSafe(d.owner)+','+csvSafe(d.drawer)+','+csvSafe(d.helper)+','+csvSafe(d.loom)+','+csvSafe(d.ends)+','+csvSafe(d.reed)+','+csvSafe(d.frames)+','+csvSafe(d.note)+','+csvSafe(d.dmgType)+','+csvSafe(d.qty)+','+csvSafe(d.fNo)+','+csvSafe(d.detail)+'\n';
+}
+var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=curPrintDept+'-HADI.csv';a.click();
+}
+function del(e,id){e.stopPropagation();var target=allData.find(x=>x.id===id);if(!isAdmin && target.owner!==curUser){alert('Aap sirf apna delete kar sakte ho');return;}if(!confirm('Delete?')) return;
+if(useFirebase && dbRef && target._key){ dbRef.child(target._key).remove(); } else { allData=allData.filter(x=>x.id!==id); localStorage.setItem('hadiAdminData',JSON.stringify(allData)); load(); }
+}
+function showDetail(id){var d=allData.find(x=>x.id===id);if(!d) return;curPrintDept=d.dept;curPrintData=[d];document.getElementById('detailTitle').innerText=d.dept+' - '+d.tab+' | '+d.owner;var rows='';function row(k,v){if(v===undefined||v===''||v===null) v='-';return '<tr><td>'+k+'</td><td>'+v+'</td></tr>';}rows+=row('Name',d.owner);rows+=row('Date',d.date);rows+=row('Dept',d.dept);rows+=row('Drawer',d.drawer);rows+=row('Helper',d.helper);if(d.tab==='A'){rows+=row('Loom No',d.loom);rows+=row('Total Ends',d.ends);rows+=row('Reed Width',d.reed);rows+=row('Total Frames',d.frames);rows+=row('Article / Note',d.note);}if(d.tab==='D'){rows+=row('Damage Type',d.dmgType);rows+=row('Qty Change',d.qty);rows+=row('Frame No',d.fNo);rows+=row('Loom No',d.loom);rows+=row('Detail',d.detail);}if(d.tab==='M'){rows+=row('Village Date',d.vDate);rows+=row('Company Date',d.cDate);rows+=row('Village Days',d.vDays);rows+=row('Company Days',d.cDays);rows+=row('Bonus / Month',d.bMonth);rows+=row('Total Bonus',d.total);}document.getElementById('detailTable').innerHTML='<table class="excelTable"><tr><th>Field</th><th>Value</th></tr>'+rows+'</table>';document.getElementById('popupBtns').innerHTML='<button class="printBtn" onclick="doPrint()">🖨️ Print</button><button class="excelBtn" onclick="doExcel()">📗 Excel Download</button>';document.getElementById('detailPopup').classList.add('show');}
+function closeDetail(){document.getElementById('detailPopup').classList.remove('show');}
+function parseDateLocal(str){if(!str) return null;var parts=str.split('-');return new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));}
+function calc(){
+var today=new Date();today.setHours(0,0,0,0);
+var vVal=document.getElementById('vDate').value;var cVal=document.getElementById('cDate').value;
+var bm=parseFloat(document.getElementById('bMonth').value)||0;var pd=bm/30;document.getElementById('pDay').value=pd>0?pd.toFixed(2):'0.00';
+var vd=0,cd=0;
+if(vVal){var d=parseDateLocal(vVal);d.setHours(0,0,0,0);var diff=Math.floor((today - d)/86400000);vd=diff>=0?diff:0;document.getElementById('vInfo').innerText=vVal;}
+if(cVal){var d2=parseDateLocal(cVal);d2.setHours(0,0,0,0);var diff2=Math.floor((today - d2)/86400000);cd=diff2>=0?diff2:0;document.getElementById('cInfo').innerText=cVal;}
+document.getElementById('vDaysNum').innerText=vd;
+document.getElementById('cDaysNum').innerText=cd;
+var use=cd>0?cd:vd;if(vd>0 && cd>0){use=cd;}if(vVal && !cVal) use=vd;
+var tot=use*pd;document.getElementById('tBonus').innerText='Rs '+Math.floor(tot);document.getElementById('bDet').innerText=use>0?use+' days × '+pd.toFixed(2):'Date select karo';
+}
+function tick(){var n=new Date();document.getElementById('todayTxt').innerText=n.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});var h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0'),s=String(n.getSeconds()).padStart(2,'0');document.getElementById('clock').innerText=h+':'+m+':'+s;}
+setInterval(()=>{tick();if(curTab==='M') calc();},1000);
+document.addEventListener('click',e=>{if(!e.target.closest('.dropWrap')) document.querySelectorAll('.drop').forEach(d=>d.classList.remove('show'));});
+window.addEventListener('load',()=>{var savedUser=localStorage.getItem('hadiUser');var savedAdmin=localStorage.getItem('hadiIsAdmin');if(savedUser){curUser=savedUser;isAdmin=savedAdmin==='1';afterLogin();}var d=localStorage.getItem('dept');if(d){curDept=d;var b=document.getElementById('deptBtn');b.innerText=d;b.classList.add('on');}document.getElementById('date').valueAsDate=new Date();document.getElementById('vDate').value='2026-10-18';document.getElementById('cDate').value='2026-02-06';tick();calc();load();});
+</script>
+</body>
+</html>
